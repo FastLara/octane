@@ -33,9 +33,11 @@ class ApplicationGateway
             return Octane::invokeRoute($request, $request->getMethod(), '/'.$request->path());
         }
 
-        return tap($this->sandbox->make(Kernel::class)->handle($request), function ($response) use ($request) {
-            $this->dispatchEvent($this->sandbox, new RequestHandled($this->sandbox, $request, $response));
-        });
+        $response = $this->sandbox->make(Kernel::class)->handle($request);
+
+        $this->dispatchEvent($this->sandbox, new RequestHandled($this->sandbox, $request, $response));
+
+        return $response;
     }
 
     /**

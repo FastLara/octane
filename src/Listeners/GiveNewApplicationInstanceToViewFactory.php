@@ -15,10 +15,9 @@ class GiveNewApplicationInstanceToViewFactory
             return;
         }
 
-        with($event->sandbox->make('view'), function ($view) use ($event) {
-            $view->setContainer($event->sandbox);
+        $view = $event->sandbox->make('view');
+        $view->setContainer($event->sandbox);
 
-            $view->share('app', $event->sandbox);
-        });
+        $view->share('app', $event->sandbox);
     }
 }

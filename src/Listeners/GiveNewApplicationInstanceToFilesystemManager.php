@@ -15,8 +15,6 @@ class GiveNewApplicationInstanceToFilesystemManager
             return;
         }
 
-        with($event->sandbox->make('filesystem'), function ($manager) use ($event) {
-            $manager->setApplication($event->sandbox);
-        });
+        $event->sandbox->make('filesystem')->setApplication($event->sandbox);
     }
 }

@@ -17,7 +17,21 @@ class FlushMonologState
             return;
         }
 
-        collect($event->sandbox->make('log')->getChannels())
+        $channels = $event->sandbox->make('log')->getChannels();
+
+        if (is_array($channels)) {
+            $loggers = array_map(static fn ($channel) => $channel->getLogger(), $channels);
+
+            foreach ($loggers as $logger) {
+                if ($logger instanceof ResettableInterface) {
+                    $logger->reset();
+                }
+            }
+
+            return;
+        }
+
+        collect($channels)
             ->map->getLogger()
             ->filter(function ($logger) {
                 return $logger instanceof ResettableInterface;

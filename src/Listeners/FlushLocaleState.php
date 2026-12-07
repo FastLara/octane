@@ -15,17 +15,19 @@ class FlushLocaleState
     {
         $config = $event->sandbox->make('config');
 
-        tap($event->sandbox->make('translator'), function ($translator) use ($config) {
-            $translator->setLocale($config->get('app.locale'));
-            $translator->setFallback($config->get('app.fallback_locale'));
-        });
+        $translator = $event->sandbox->make('translator');
+        $translator->setLocale($config->get('app.locale'));
+        $translator->setFallback($config->get('app.fallback_locale'));
 
-        $provider = tap(new CarbonServiceProvider($event->app))->updateLocale();
+        $provider = new CarbonServiceProvider($event->app);
+        $provider->updateLocale();
 
         $sandbox = $event->sandbox;
 
-        collect($sandbox->getProviders($provider))
-            ->values()
-            ->whenNotEmpty(fn ($providers) => $providers->first()->setAppGetter(fn () => $sandbox));
+        foreach ($sandbox->getProviders($provider) as $registeredProvider) {
+            $registeredProvider->setAppGetter(fn () => $sandbox);
+
+            break;
+        }
     }
 }

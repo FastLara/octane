@@ -73,6 +73,9 @@ class StartFrankenPhpCommand extends Command implements SignalableCommandInterfa
 
         $this->ensureFrankenPhpBinaryMeetsRequirements($frankenphpBinary);
 
+        $direct = filter_var(env('LARAVELFAST_OCTANE_DIRECT', false), FILTER_VALIDATE_BOOL)
+            && PHP_SAPI === 'cli' && function_exists('pcntl_exec') && ! $this->option('watch');
+
         $this->writeServerStateFile($serverStateFile);
 
         $this->forgetEnvironmentVariables();
@@ -86,11 +89,9 @@ class StartFrankenPhpCommand extends Command implements SignalableCommandInterfa
             ? "https://$host:$port"
             : "http://:$port";
 
-        $process = tap(new Process([
-            $frankenphpBinary,
-            'run',
-            '-c', $this->configPath(),
-        ], base_path(), [
+        $arguments = ['run', '-c', $this->configPath()];
+
+        $environment = [
             'APP_ENV' => app()->environment(),
             'APP_BASE_PATH' => base_path(),
             'APP_PUBLIC_PATH' => public_path(),
@@ -109,13 +110,55 @@ class StartFrankenPhpCommand extends Command implements SignalableCommandInterfa
             ...$this->mercureEnvironmentVariables(),
             'CADDY_SERVER_WATCH_DIRECTIVES' => $this->buildWatchConfig(),
             ...config('octane.caddy.env', []),
-        ]));
+        ];
 
-        $server = $process->start();
+        if ($direct) {
+            return $this->runDirectly($frankenphpBinary, $arguments, $environment, $serverStateFile);
+        }
+
+        $server = new Process([$frankenphpBinary, ...$arguments], base_path(), $environment);
+        $server->start();
 
         $serverStateFile->writeProcessId($server->getPid());
 
         return $this->runServer($server, $inspector, 'frankenphp');
+    }
+
+    /**
+     * Replace the Artisan supervisor with FrankenPHP when explicitly requested.
+     */
+    protected function runDirectly(string $binary, array $arguments, array $environment, ServerStateFile $serverStateFile): int
+    {
+        $inherited = getenv();
+        $inherited = array_intersect_key($inherited, $_SERVER) ?: $inherited;
+        $environment += $_ENV + $inherited;
+
+        $variables = [];
+
+        foreach ($environment as $name => $value) {
+            if ($value !== false && (is_scalar($value ?? '') || $value instanceof \Stringable)
+                && ! in_array($name, ['', 'argc', 'argv', 'ARGC', 'ARGV'], true)
+                && ! str_contains($name, '=') && ! str_contains($name, "\0")) {
+                $variables[$name] = (string) $value;
+            }
+        }
+
+        if (! chdir(base_path())) {
+            return 1;
+        }
+
+        $serverStateFile->writeProcessId(getmypid());
+
+        try {
+            pcntl_exec($binary, $arguments, $variables);
+        } finally {
+            // A successful exec never returns.
+            $serverStateFile->delete();
+        }
+
+        $this->components->error('Unable to execute FrankenPHP directly.');
+
+        return 1;
     }
 
     /**

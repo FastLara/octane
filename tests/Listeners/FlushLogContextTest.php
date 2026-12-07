@@ -4,6 +4,7 @@ namespace Laravel\Octane\Listeners;
 
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
+use Laravel\Octane\Events\RequestReceived;
 use Laravel\Octane\Tests\TestCase;
 
 class FlushLogContextTest extends TestCase
@@ -28,5 +29,20 @@ class FlushLogContextTest extends TestCase
         $worker->run();
 
         $this->assertSame([], $log->sharedContext());
+    }
+
+    public function test_log_context_flush_preserves_container_resolution_hooks()
+    {
+        [$app] = $this->createOctaneContext([]);
+        $app['log']->driver();
+        $calls = 0;
+
+        $app->beforeResolving('log', function () use (&$calls) {
+            $calls++;
+        });
+
+        (new FlushLogContext)->handle(new RequestReceived($app, $app, Request::create('/')));
+
+        $this->assertSame(6, $calls);
     }
 }

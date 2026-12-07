@@ -15,10 +15,10 @@ class GiveNewApplicationInstanceToCacheManager
             return;
         }
 
-        with($event->sandbox->make('cache'), function ($manager) use ($event) {
-            if (method_exists($manager, 'setApplication')) {
-                $manager->setApplication($event->sandbox);
-            }
-        });
+        $manager = $event->sandbox->make('cache');
+
+        if (method_exists($manager, 'setApplication')) {
+            $manager->setApplication($event->sandbox);
+        }
     }
 }
