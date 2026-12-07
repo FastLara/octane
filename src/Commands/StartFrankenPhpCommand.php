@@ -73,7 +73,7 @@ class StartFrankenPhpCommand extends Command implements SignalableCommandInterfa
 
         $this->ensureFrankenPhpBinaryMeetsRequirements($frankenphpBinary);
 
-        $direct = filter_var(env('FASTLARA_OCTANE_DIRECT', env('LARAVELFAST_OCTANE_DIRECT', false)), FILTER_VALIDATE_BOOL)
+        $direct = filter_var(env('FASTLARA_OCTANE_DIRECT', false), FILTER_VALIDATE_BOOL)
             && PHP_SAPI === 'cli' && function_exists('pcntl_exec') && ! $this->option('watch');
 
         $this->writeServerStateFile($serverStateFile);
