@@ -34,6 +34,17 @@ php artisan octane:start
 
 Public Composer releases will be available after publication on Packagist. Release versions follow the corresponding upstream Octane versions.
 
+### Migrating from Laravel Octane
+
+If your application already requires `laravel/octane`, replace it without running an intermediate dependency update:
+
+```bash
+composer remove laravel/octane --no-update
+composer require fastlara/octane --with-all-dependencies
+```
+
+Restart your Octane workers after upgrading.
+
 ## Configuration
 
 For supported FrankenPHP installations, enable direct runtime execution:
