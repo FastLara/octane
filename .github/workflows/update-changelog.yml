@@ -8,6 +8,7 @@ permissions: {}
 
 jobs:
   update:
+    if: github.repository == 'laravel/octane'
     permissions:
       contents: write
     uses: laravel/.github/.github/workflows/update-changelog.yml@dd86ce0a18475504e42fa809d7454c1cb1a88028 # main
