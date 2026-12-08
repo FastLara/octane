@@ -39,7 +39,9 @@ class GiveNewApplicationInstanceToRouter
         }
 
         if ($routes instanceof RouteCollection) {
-            foreach ($routes as $route) {
+            // The standard collection iterator materializes a new ArrayIterator
+            // around getRoutes(). Iterate the array directly in that case.
+            foreach ($routes::class === RouteCollection::class ? $routes->getRoutes() : $routes as $route) {
                 $route->setContainer($event->sandbox);
             }
         }

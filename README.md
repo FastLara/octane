@@ -1,32 +1,53 @@
-<p align="center"><img width="335" height="61" src="/art/logo.svg" alt="Logo Laravel Octane"></p>
-
 <p align="center">
-<a href="https://github.com/laravel/octane/actions"><img src="https://github.com/laravel/octane/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/octane"><img src="https://img.shields.io/packagist/dt/laravel/octane" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/octane"><img src="https://img.shields.io/packagist/v/laravel/octane" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/octane"><img src="https://img.shields.io/packagist/l/laravel/octane" alt="License"></a>
+  <img alt="FastLara" src="resources/branding/logo-banner.png" width="500">
 </p>
 
-## Introduction
+<p align="center"><strong>FastLara Octane</strong></p>
+<p align="center">High-performance application workers for Laravel.</p>
 
-Laravel Octane supercharges your application's performance by serving your application using high-powered application servers, including [FrankenPHP](https://frankenphp.dev), [Open Swoole](https://openswoole.com), [Swoole](https://github.com/swoole/swoole-src), and [RoadRunner](https://roadrunner.dev). Octane boots your application once, keeps it in memory, and then feeds it requests at supersonic speeds.
+<p align="center"><strong>Fully sponsored by</strong></p>
+<p align="center">
+  <a href="https://layeron.dev">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="resources/branding/layeron-dark.png">
+      <img alt="Layeron" src="resources/branding/layeron-light.png" width="160">
+    </picture>
+  </a>
+</p>
 
-## Official Documentation
+## About
 
-Documentation for Octane can be found on the [Laravel website](https://laravel.com/docs/octane).
+FastLara Octane is an optimized distribution of Laravel Octane. Applications run in long-lived workers while retaining Octane's familiar API and request lifecycle.
 
-## Contributing
+- Support for FrankenPHP, Swoole, Open Swoole and RoadRunner.
+- Reduced worker lifecycle, event dispatch and route refresh overhead.
+- Optional direct FrankenPHP execution without a resident Artisan supervisor.
+- Existing worker restart, reload and stop commands.
 
-Thank you for considering contributing to Octane! You can read the contribution guide [here](.github/CONTRIBUTING.md).
+## Installation
 
-## Code of Conduct
+```bash
+composer require fastlara/octane
+php artisan octane:install
+php artisan octane:start
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Public Composer releases will be available after publication on Packagist. Release versions follow the corresponding upstream Octane versions.
 
-## Security Vulnerabilities
+## Configuration
 
-Please review [our security policy](https://github.com/laravel/octane/security/policy) on how to report security vulnerabilities.
+For supported FrankenPHP installations, enable direct runtime execution:
+
+```dotenv
+FASTLARA_OCTANE_DIRECT=1
+```
+
+Request isolation, sandboxing and support for existing Octane applications remain core requirements.
+
+See the [Octane documentation](https://laravel.com/docs/octane) for server configuration and application compatibility.
 
 ## License
 
-Laravel Octane is open-sourced software licensed under the [MIT license](LICENSE.md).
+FastLara Octane builds on Laravel Octane by Taylor Otwell and the Laravel contributor community. It is an independent project and is not affiliated with or endorsed by Laravel.
+
+Licensed under the [MIT license](LICENSE.md).

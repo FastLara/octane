@@ -17,6 +17,7 @@ use Laravel\Octane\Events\WorkerErrorOccurred;
 use Laravel\Octane\Events\WorkerStarting;
 use Laravel\Octane\Events\WorkerStopping;
 use Laravel\Octane\Exceptions\TaskExceptionResult;
+use Laravel\Octane\FrankenPhp\FrankenPhpClient;
 use Laravel\Octane\Swoole\TaskResult;
 use RuntimeException;
 use Throwable;
@@ -91,7 +92,9 @@ class Worker implements WorkerContract
 
             $response = $gateway->handle($request);
 
-            $output = ob_get_contents();
+            // FrankenPHP sends only the Response; its client never consumes
+            // the captured buffer. Other clients and subclasses still receive it.
+            $output = $this->client::class === FrankenPhpClient::class ? null : ob_get_contents();
 
             if (ob_get_level()) {
                 ob_end_clean();
