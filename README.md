@@ -32,7 +32,7 @@ php artisan octane:install
 php artisan octane:start
 ```
 
-Public Composer releases will be available after publication on Packagist. Release versions follow the corresponding upstream Octane versions.
+Release versions follow the corresponding upstream Octane versions.
 
 ### Migrating from Laravel Octane
 
