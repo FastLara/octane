@@ -48,4 +48,40 @@ class InstallCommandTest extends TestCase
 
         $this->assertStringContainsString('OCTANE_SERVER=roadrunner', file_get_contents($this->environmentFile));
     }
+
+    public function test_frankenphp_worker_is_upgraded_without_overwriting_custom_workers()
+    {
+        $directory = sys_get_temp_dir().'/octane-worker-'.bin2hex(random_bytes(8));
+        mkdir($directory);
+        $path = $directory.'/frankenphp-worker.php';
+        $this->createApplication()->usePublicPath($directory);
+
+        try {
+            $legacy = <<<'PHP'
+<?php
+
+// Set a default for the application base path and public path if they are missing...
+$_SERVER['APP_BASE_PATH'] = $_ENV['APP_BASE_PATH'] ?? $_SERVER['APP_BASE_PATH'] ?? __DIR__.'/..';
+$_SERVER['APP_PUBLIC_PATH'] = $_ENV['APP_PUBLIC_PATH'] ?? $_SERVER['APP_PUBLIC_PATH'] ?? __DIR__;
+
+require __DIR__.'/../vendor/laravel/octane/bin/frankenphp-worker.php';
+PHP;
+
+            file_put_contents($path, $legacy."\n");
+
+            (new InstallCommand)->ensureFrankenPhpWorkerIsInstalled();
+
+            $this->assertStringContainsString('ReflectionClass', file_get_contents($path));
+
+            $custom = $legacy."\n// Custom worker";
+            file_put_contents($path, $custom);
+
+            (new InstallCommand)->ensureFrankenPhpWorkerIsInstalled();
+
+            $this->assertSame($custom, file_get_contents($path));
+        } finally {
+            @unlink($path);
+            rmdir($directory);
+        }
+    }
 }

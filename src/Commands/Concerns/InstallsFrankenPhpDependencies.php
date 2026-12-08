@@ -31,8 +31,30 @@ trait InstallsFrankenPhpDependencies
      */
     public function ensureFrankenPhpWorkerIsInstalled()
     {
-        if (! file_exists(public_path('frankenphp-worker.php'))) {
-            copy(__DIR__.'/../stubs/frankenphp-worker.php', public_path('frankenphp-worker.php'));
+        $path = public_path('frankenphp-worker.php');
+        $stub = __DIR__.'/../stubs/frankenphp-worker.php';
+
+        if (! file_exists($path)) {
+            copy($stub, $path);
+
+            return;
+        }
+
+        // Refresh the unmodified upstream stub when migrating from the
+        // original package. Leave application-customized workers alone.
+        $legacy = <<<'PHP'
+<?php
+
+// Set a default for the application base path and public path if they are missing...
+$_SERVER['APP_BASE_PATH'] = $_ENV['APP_BASE_PATH'] ?? $_SERVER['APP_BASE_PATH'] ?? __DIR__.'/..';
+$_SERVER['APP_PUBLIC_PATH'] = $_ENV['APP_PUBLIC_PATH'] ?? $_SERVER['APP_PUBLIC_PATH'] ?? __DIR__;
+
+require __DIR__.'/../vendor/laravel/octane/bin/frankenphp-worker.php';
+PHP;
+
+        if (is_readable($path) &&
+            rtrim(str_replace("\r\n", "\n", file_get_contents($path)), "\n") === $legacy) {
+            copy($stub, $path);
         }
     }
 

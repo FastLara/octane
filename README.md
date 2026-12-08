@@ -43,7 +43,7 @@ composer remove laravel/octane --no-update
 composer require fastlara/octane --with-all-dependencies
 ```
 
-Restart your Octane workers after upgrading.
+Restart your workers using your existing Octane server configuration. On FrankenPHP, the standard worker stub is refreshed automatically. If you customized it, update any references to the old vendor path.
 
 ## Configuration
 

@@ -1,11 +1,11 @@
 {
-    "name": "laravel/octane",
+    "name": "fastlara/octane",
     "description": "Supercharge your Laravel application's performance.",
-    "keywords": ["laravel", "octane", "roadrunner", "swoole", "frankenphp"],
+    "keywords": ["fastlara", "laravel", "octane", "roadrunner", "swoole", "frankenphp"],
     "license": "MIT",
     "support": {
-        "issues": "https://github.com/laravel/octane/issues",
-        "source": "https://github.com/laravel/octane"
+        "issues": "https://github.com/FastLara/octane/issues",
+        "source": "https://github.com/FastLara/octane"
     },
     "authors": [
         {
@@ -40,6 +40,9 @@
         "bin/roadrunner-worker",
         "bin/swoole-server"
     ],
+    "replace": {
+        "laravel/octane": "self.version"
+    },
     "conflict": {
         "spiral/roadrunner": ">=2020.1.0 <2023.1.0",
         "spiral/roadrunner-cli": "<2.6.0",
