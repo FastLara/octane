@@ -3,6 +3,7 @@
 namespace Laravel\Octane\Listeners;
 
 use Carbon\Laravel\ServiceProvider as CarbonServiceProvider;
+use Illuminate\Foundation\Application;
 
 class FlushLocaleState
 {
@@ -23,6 +24,13 @@ class FlushLocaleState
         $provider->updateLocale();
 
         $sandbox = $event->sandbox;
+
+        if ($sandbox::class === Application::class && method_exists($sandbox, 'getFirstMatchingProvider')) {
+            $registeredProvider = $sandbox->getFirstMatchingProvider(CarbonServiceProvider::class);
+            $registeredProvider?->setAppGetter(fn () => $sandbox);
+
+            return;
+        }
 
         foreach ($sandbox->getProviders($provider) as $registeredProvider) {
             $registeredProvider->setAppGetter(fn () => $sandbox);
