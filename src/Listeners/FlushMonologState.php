@@ -20,6 +20,17 @@ class FlushMonologState
         $channels = $event->sandbox->make('log')->getChannels();
 
         if (is_array($channels)) {
+            // A single channel needs no intermediate array of underlying loggers.
+            if (count($channels) <= 1) {
+                foreach ($channels as $channel) {
+                    if (($logger = $channel->getLogger()) instanceof ResettableInterface) {
+                        $logger->reset();
+                    }
+                }
+
+                return;
+            }
+
             $loggers = array_map(static fn ($channel) => $channel->getLogger(), $channels);
 
             foreach ($loggers as $logger) {

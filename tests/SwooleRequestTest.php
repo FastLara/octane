@@ -59,6 +59,24 @@ class SwooleRequestTest extends TestCase
         $this->assertSame('application/json', $request->header('content-type'));
     }
 
+    public function test_server_variable_headers_preserve_exact_names()
+    {
+        $swooleRequest = new SwooleRequest();
+        $swooleRequest->header = [
+            'host' => 'localhost',
+            'Remote-Addr' => '127.0.0.1',
+            'REMOTE_ADDR' => '127.0.0.2',
+            'SERVER_PORT' => '8080',
+            'Server-Port' => '80',
+        ];
+
+        $request = (new ConvertSwooleRequestToIlluminateRequest())->__invoke($swooleRequest, 'cli');
+
+        $this->assertSame('127.0.0.2', $request->server->get('REMOTE_ADDR'));
+        $this->assertSame('8080', $request->server->get('SERVER_PORT'));
+        $this->assertSame('localhost', $request->header('host'));
+    }
+
     public function test_get()
     {
         $swooleRequest = new SwooleRequest();
